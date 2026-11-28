@@ -26,9 +26,10 @@ default; borderless fullscreen is available via `config.toml`.
 - "Open with" from the Actions row: pick which installed app opens a file
   (default app listed first; Flatpak apps included, terminal-only apps
   left out)
-- On a Steam Deck, pressing A on a name or password field opens Steam's
-  on-screen keyboard automatically, and the text being typed is shown at
-  the top of the screen so the keyboard doesn't hide it
+- On a Steam Deck, pressing A on a name or password field, or focusing
+  the search bar, opens Steam's on-screen keyboard automatically, and the
+  text being typed is shown at the top of the screen, with a cursor, so
+  the keyboard doesn't hide it
 - Multi-select for batch operations
 - Sidebar: XDG places, real block-device mounts with USB/microSD
   detection, pinned folders, a trash view with restore/empty, a
@@ -54,6 +55,7 @@ default; borderless fullscreen is available via `config.toml`.
   it's newer, downloads and installs it in place (prompts a restart)
 - Optional IProLaunch integration — an "Add to IProLaunch" action for
   `.exe`/`.bat` files when IProLaunch is installed
+
 ## Dependencies
 
 ### Runtime
