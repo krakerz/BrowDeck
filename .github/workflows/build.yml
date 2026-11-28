@@ -33,15 +33,17 @@ jobs:
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: pr-check   # the PR check restores this cache
 
       - name: Format check
         run: cargo fmt -- --check
 
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --release --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test
+        run: cargo test --release
 
       - name: Read version
         id: version

@@ -1,8 +1,8 @@
-![BrowDeck screenshot](docs/screenshot.png)
-
 # BrowDeck
 
 A gamepad-first file browser for Linux, built for Steam gamemode / gamescope.
+
+![BrowDeck screenshot](docs/screenshot.png)
 
 ## Description
 
@@ -54,52 +54,98 @@ default; borderless fullscreen is available via `config.toml`.
   it's newer, downloads and installs it in place (prompts a restart)
 - Optional IProLaunch integration — an "Add to IProLaunch" action for
   `.exe`/`.bat` files when IProLaunch is installed
-- Command-line options: `--help` and `--version`
+## Dependencies
+
+### Runtime
+
+- Linux display server (X11, Wayland, or gamescope / Xwayland) and OpenGL
+  graphics drivers (required by `eframe`/`egui`)
+- `libudev` shared library (required by `gilrs` for gamepad support)
+- Optional external tools:
+  - `udisksctl` (`udisks2`) — mounting, unmounting, and ejecting drives
+  - `fc-match` (Fontconfig) — CJK font lookup
+  - `unrar` or `7z`/`7za` — `.rar` archive extraction
+  - `steam` — automatic on-screen keyboard on Steam Deck
+  - [IProLaunch](https://github.com/krakerz/IProLaunch) — `.exe`/`.bat`
+    registration and launching
+
+### Build
+
+- Rust toolchain ≥ 1.85 (2024 edition)
+- `pkg-config` and `libudev` development headers (required by `gilrs` /
+  `libudev-sys`):
+  - Debian / Ubuntu:
+    ```sh
+    sudo apt-get update && sudo apt-get install -y libudev-dev
+    ```
+  - Other Linux distributions: install your distribution's `pkg-config`
+    and `libudev` development packages
 
 ## Installation
 
-Grab the latest release from the
-[Releases page](https://github.com/krakerz/BrowDeck/releases), extract the
-`.tar.gz`, then run `./install.sh` (`./uninstall.sh` to remove it later) —
-see the bundled `INSTALL.txt`.
+Download the latest `BrowDeck-<version>-x86_64.tar.gz` archive from the
+[Releases page](https://github.com/krakerz/BrowDeck/releases), extract
+it, and run `./install.sh` (see the bundled `INSTALL.txt`):
+
+- Installs the `browdeck` binary to `~/.local/bin/browdeck`
+- Installs the desktop entry and icon under `~/.local/share/`
+- Copies the example configuration to
+  `~/.config/browdeck/config.example.toml` without overwriting an
+  existing `config.toml`
+
+To add BrowDeck to Steam Game Mode, add `~/.local/bin/browdeck` as a
+Non-Steam Game.
+
+To remove everything `install.sh` installed, run `./uninstall.sh` from
+the extracted archive (your `~/.config/browdeck/` directory is left in
+place).
 
 Or build from source (below).
 
 ## Building from source
 
-Requires a recent stable Rust toolchain (2024 edition).
+Install the build dependencies above, then clone and build:
 
 ```sh
-git clone <this-repo>
+git clone https://github.com/krakerz/BrowDeck.git
 cd BrowDeck
 cargo build --release
 ./target/release/browdeck
 ```
 
-BrowDeck writes `$XDG_CONFIG_HOME/browdeck/config.toml` (falling back to
-`~/.config/browdeck/config.toml`) itself on first run, with sane defaults
-already set — windowed at 1280x800, header on. Edit it to go fullscreen,
-change the resolution, or turn the header off; see
-`config/config.example.toml` for every available key.
-
 ## Usage
 
-Navigate with the d-pad or left stick; the right stick moves the selection
-(or scrolls, in Preview) faster. Gamepad button reference:
+Launch the file browser:
 
-| Button    | Action                                    |
-|-----------|--------------------------------------------|
-| A         | Activate (open/select focused item)         |
-| B         | Back — close a menu, or go up a directory   |
+```sh
+browdeck
+```
+
+Command-line options:
+
+```sh
+browdeck --help      # print help and exit
+browdeck --version   # print the installed version and exit
+```
+
+### Controls
+
+Navigate with the d-pad or left stick; the right stick moves the
+selection (or scrolls, in Preview) faster. Gamepad button reference:
+
+| Button    | Action                                                       |
+|-----------|--------------------------------------------------------------|
+| A         | Activate (open/select focused item)                          |
+| B         | Back — close a menu, or go up a directory                    |
 | X         | Actions — select the focused item and open the actions panel |
-| Y (tap)   | Refresh the active pane                     |
-| Y (hold)  | Search                                      |
-| L3        | Toggle multi-select                         |
-| R3        | Menu (Check for Update, IProLaunch, Quit)    |
-| Start     | Open the selected item                      |
-| Select    | Toggle preview pane width                   |
-| LB / RB   | Switch pane (Sidebar / main list / Preview / Toolbar) |
-| LT / RT   | Icon scale down / up                        |
+| Y (tap)   | Refresh the active pane                                      |
+| Y (hold)  | Search                                                       |
+| L3        | Toggle multi-select                                          |
+| R3        | Menu (Check for Update, IProLaunch, Quit)                    |
+| Start     | Open the selected item                                       |
+| Select    | Toggle preview pane width                                    |
+| LB / RB   | Switch pane (Sidebar / main list / Preview / Toolbar)        |
+| LT / RT   | Icon scale down / up                                         |
 
 Everything is also reachable with a mouse and keyboard.
 
@@ -108,12 +154,17 @@ list, or press X on it with a gamepad and choose Eject. To cancel a
 running copy, move, extract, compress, or update download, open the Menu
 (R3) or Actions (X) and press Down to reach Cancel.
 
-### Command line
+### Configuration
 
-```sh
-browdeck --help      # list command-line options
-browdeck --version   # print the installed version
-```
+BrowDeck writes `$XDG_CONFIG_HOME/browdeck/config.toml` (falling back to
+`~/.config/browdeck/config.toml`) itself on first run, with defaults
+already set. Every key is optional (see `config/config.example.toml`):
+
+- `fullscreen = false` — launch in borderless fullscreen at the display's
+  native resolution instead of windowed
+- `show_header = true` — show the thin title header above the toolbar to
+  keep toolbar icons clear of Steam/gamescope's performance overlay
+- `width = 1280`, `height = 800` — window size when `fullscreen = false`
 
 ## FAQ
 
@@ -154,10 +205,12 @@ selecting an `.exe`/`.bat` file and opening the actions panel shows an
 "Add to IProLaunch" button; already-registered files show a disabled
 checkmark instead.
 
+## License
+
+Licensed under [GPL-3.0-or-later](LICENSE).
+
 ---
 
 ### Notes
 
 Built and maintained with the help of AI.
-
-Licensed under [GPL-3.0-or-later](LICENSE).
