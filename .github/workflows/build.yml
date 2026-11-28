@@ -21,7 +21,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # gilrs (gamepad support) pulls in libudev-sys, which needs
       # libudev's pkg-config file — not present on the bare runner image.
@@ -104,7 +104,7 @@ jobs:
 
       - name: Create draft release
         if: steps.check.outputs.is_new == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: ${{ steps.version.outputs.version }}
