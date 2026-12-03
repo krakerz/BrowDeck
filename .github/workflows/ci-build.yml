@@ -1,0 +1,89 @@
+name: CI build
+# Called by pr-check.yml (every PR push) and build.yml (fallback build and cache
+# warm-up on main): one definition, so a PR builds exactly what a release ships.
+on:
+  workflow_call:
+    inputs:
+      save-cache:
+        description: Save the dependency cache (main only; PRs never save)
+        type: boolean
+        default: false
+      upload:
+        description: Upload the unsigned bundle as build-linux-<tree>
+        type: boolean
+        default: true
+      skip-if-cached:
+        description: Probe the cache key first and skip everything on a hit (cache warm-up)
+        type: boolean
+        default: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  probe:
+    if: inputs.skip-if-cached
+    runs-on: ubuntu-latest
+    outputs:
+      cache-hit: ${{ steps.cache.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v7
+      # same toolchain and rust-cache key inputs as the linux job below
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - id: cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: pr-check
+          lookup-only: true
+          save-if: false
+
+  linux:
+    needs: probe
+    # runs when probe is skipped (normal builds) or missed
+    if: ${{ !cancelled() && needs.probe.outputs.cache-hit != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # gilrs (gamepad support) pulls in libudev-sys, which needs libudev's
+      # pkg-config file, not present on the bare runner image.
+      - run: sudo apt-get update && sudo apt-get install -y libudev-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: pr-check
+          save-if: ${{ inputs.save-cache }}
+      - run: cargo fmt -- --check
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+      - run: cargo build --release --locked
+      - run: cargo test --release --locked
+
+      # A tar keeps the binary's and scripts' exec bits (artifact zips don't).
+      - name: Build plain archive
+        id: bundle
+        if: inputs.upload
+        run: |
+          set -euo pipefail
+          version=$(grep -m1 '^version' Cargo.toml | sed -E 's/version = "(.*)"/\1/')
+          name="BrowDeck-$version-x86_64"
+          mkdir "$name"
+          cp target/release/browdeck "$name/"
+          cp packaging/browdeck.desktop "$name/"
+          cp packaging/icon.png "$name/"
+          cp packaging/INSTALL.txt "$name/"
+          cp packaging/install.sh packaging/uninstall.sh "$name/"
+          chmod +x "$name/install.sh" "$name/uninstall.sh"
+          cp -r packaging/steam-library "$name/"
+          cp config/config.example.toml "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          echo "file=$name.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      - if: inputs.upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-linux-${{ steps.bundle.outputs.tree }}
+          path: ${{ steps.bundle.outputs.file }}
+          retention-days: 7
+          if-no-files-found: error
