@@ -1,8 +1,19 @@
+<div align="center">
+
+<img src="packaging/icon.png" width="128" height="128" alt="BrowDeck logo" />
+
 # BrowDeck
 
-A gamepad-first file browser for Linux, built for Steam gamemode / gamescope.
+**A gamepad-first file browser for Linux, built for Steam gamemode / gamescope.**
 
-![BrowDeck screenshot](docs/screenshot.png)
+[![Latest Release](https://img.shields.io/github/v/release/krakerz/BrowDeck?style=for-the-badge&logo=github&label=Release&color=7EC8E3)](https://github.com/krakerz/BrowDeck/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/krakerz/BrowDeck/total?style=for-the-badge&label=Downloads&color=4A5A6A)](https://github.com/krakerz/BrowDeck/releases)
+[![Platform](https://img.shields.io/badge/Linux-x86__64-3DDC84?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/krakerz/BrowDeck/releases/latest)
+[![License](https://img.shields.io/github/license/krakerz/BrowDeck?style=for-the-badge&color=5C7CFA)](LICENSE)
+
+[Installation](#installation) • [Features](#features) • [Dependencies](#dependencies) • [Building](#building-from-source) • [Usage](#usage) • [FAQ](#faq)
+
+</div>
 
 ## Description
 
@@ -10,6 +21,11 @@ Every action — navigate, select, copy/cut/delete, extract, change
 permissions — is reachable from a controller alone, no nested right-click
 menus. Windowed at 1280x800 (Steam Deck LCD's native resolution) by
 default; borderless fullscreen is available via `config.toml`.
+
+> [!NOTE]
+> Mouse and keyboard also work throughout, and optional [IProLaunch](https://github.com/krakerz/IProLaunch) integration is enabled automatically when `iprolaunch` is installed.
+
+![BrowDeck screenshot](docs/screenshot.png)
 
 ## Features
 
@@ -206,10 +222,6 @@ At startup, BrowDeck checks `~/.config/iprolaunch/bin-path` for the
 selecting an `.exe`/`.bat` file and opening the actions panel shows an
 "Add to IProLaunch" button; already-registered files show a disabled
 checkmark instead.
-
-## License
-
-Licensed under [GPL-3.0-or-later](LICENSE).
 
 ---
 
